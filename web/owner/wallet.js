@@ -49,12 +49,12 @@ function chooser(list) {
     box.id = "walletPick";
     box.innerHTML = `<style>
       #walletPick{position:fixed;inset:0;z-index:1000;background:rgba(4,6,9,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-      #walletPick .card{background:#0d1117;border:1px solid rgba(220,228,238,.24);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.7);padding:18px;width:min(380px,100%);font-family:Manrope,system-ui,sans-serif}
-      #walletPick h3{margin:0 0 4px;font-size:21px;color:#e9edf2;font-weight:500}#walletPick p{margin:0 0 12px;font:600 14px Nunito,system-ui,sans-serif;color:#aab3bd}
-      #walletPick button.w{appearance:none;border:1px solid rgba(220,228,238,.2);background:rgba(255,255,255,.02);border-radius:16px;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font:500 15px Manrope,sans-serif;color:#e9edf2;text-align:left}
+      #walletPick .card{background:#070707;border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.7);padding:18px;width:min(380px,100%);font-family:Geist,system-ui,sans-serif}
+      #walletPick h3{margin:0 0 4px;font:400 28px 'Instrument Serif',serif;color:#f2f1ee}#walletPick p{margin:0 0 12px;font:400 14px Geist,system-ui,sans-serif;color:#aeada8}
+      #walletPick button.w{appearance:none;border:1px solid rgba(220,228,238,.2);background:rgba(255,255,255,.02);border-radius:16px;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font:500 15px Geist,sans-serif;color:#f2f1ee;text-align:left}
       #walletPick button.w:hover{border-color:rgba(233,237,242,.6);background:rgba(255,255,255,.05)}
       #walletPick button.w img,#walletPick button.w span.i{width:34px;height:34px;border-radius:9px;flex:none;object-fit:contain;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
-      #walletPick .x{appearance:none;border:0;background:none;margin-top:12px;width:100%;font:500 14px Manrope,sans-serif;color:#7d8794;cursor:pointer}
+      #walletPick .x{appearance:none;border:0;background:none;margin-top:12px;width:100%;font:500 14px Geist,sans-serif;color:#86857f;cursor:pointer}
     </style><div class="card" role="dialog" aria-label="Choose a wallet"><h3>Choose a wallet</h3><p>Pick the wallet you want to use here.</p>
       ${list.map((w, i) => `<button class="w" data-i="${i}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : `<span class="i">👛</span>`}${esc(w.name)}</button>`).join("")}
       <button class="x" data-x>Cancel</button></div>`;

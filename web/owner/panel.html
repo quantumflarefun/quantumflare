@@ -1,121 +1,193 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner panel · Quantum Flare</title>
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="/img/icon-64.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#050505;--card:#0b0b0b;--line:rgba(236,230,220,.12);--line2:rgba(236,230,220,.22);--ink:#ece6dc;--mut:#a59d92;--dim:#776f66;--ok:#cfe7d6;--bad:#ff8a80;--red:#b9a6ff;--serif:'Instrument Serif',serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
-  *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
-  body{background:radial-gradient(ellipse at 50% -10%,#16131f,var(--bg) 55%);color:var(--ink);font:400 15px/1.5 var(--sans);min-height:100vh}
-  header{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:22px 16px}
-  header a{color:var(--ink);text-decoration:none;font:600 15px var(--sans);letter-spacing:.02em;display:flex;align-items:center;gap:10px}header a b{color:var(--red)}header nav a{font:500 13px var(--sans);color:var(--mut);margin-left:18px}
-  .wrap{max-width:820px;margin:0 auto;padding:30px 16px 60px;display:flex;flex-direction:column;gap:16px}
-  h1{font:300 clamp(40px,7vw,64px)/1 var(--serif);text-align:center}h1 em{font-style:italic;color:var(--red)}
-  .sub{color:var(--mut);text-align:center;margin:-2px 0 10px}
-  .box{background:linear-gradient(180deg,#0e0e0e,#080808);border:1px solid var(--line2);border-radius:4px;padding:22px 24px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
-  .box h2{font:300 28px/1.1 var(--serif);display:flex;align-items:center;gap:12px}.box h2 .n{font:500 12px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:2px;padding:3px 10px}
-  .box p{color:var(--mut);font-size:14px;margin:8px 0 14px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .in{flex:1;min-width:180px}
-  .in{appearance:none;border:1px solid var(--line2);border-radius:2px;padding:12px 14px;font:400 15px var(--mono);color:var(--ink);background:rgba(255,255,255,.02);outline:none}.in:focus{border-color:rgba(233,237,242,.6)}
-  .usd{position:relative;flex:1;min-width:140px}.usd span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:400 16px var(--mono);color:var(--dim)}.usd .in{width:100%;padding-left:30px}
-  .btn{appearance:none;border:0;border-radius:2px;padding:12px 22px;font:600 13px var(--sans);letter-spacing:.06em;color:#050506;background:#f4f4f7;cursor:pointer;box-shadow:0 10px 30px -12px rgba(185,166,255,.6)}
-  .btn:disabled{opacity:.4;cursor:not-allowed}.btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}.btn.sm{padding:8px 14px;font-size:13px}
-  .btn.red{background:#3a1410;color:#ffd9cc;border:1px solid #ff9a7a}
-  .q{border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin-top:12px;font-size:14px;color:var(--mut);background:rgba(255,255,255,.015)}.q b{color:var(--ink)}
-  .msg{font:500 14px var(--sans);margin-top:10px;min-height:20px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.okk{color:var(--ok)}
-  .ca{font:400 13px var(--mono);word-break:break-all;border:1px solid var(--line);border-radius:2px;padding:8px 12px;color:var(--ink)}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:2px;overflow:hidden}.stats div{background:#0a0a0a;padding:14px}.stats b{display:block;font:300 26px var(--serif)}.stats span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-  table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-top:1px solid var(--line)}th{color:var(--dim);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;border:0}
-  td a{color:var(--ink)}
-  .gate{text-align:center}
-  .warn{border:1px solid rgba(227,163,163,.4);border-radius:2px;padding:10px 12px;font-size:13px;color:var(--bad);margin-top:10px}
-  @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+:root{--ink:#f2f1ee;--mut:#aeada8;--dim:#86857f;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ok:#3dff8b;--bad:#ff7a6b;--warn:#ffc83d;
+  --spectrum:linear-gradient(90deg,#8b5cff,#3d8bff,#3dd6ff,#3dff8b,#ffe83d,#ffa33d,#ff4d3d);--ease:cubic-bezier(.16,1,.3,1);
+  --serif:'Instrument Serif',serif;--sans:Geist,system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:#000;color-scheme:dark}
+body{background:#000;color:var(--ink);font:400 15px/1.55 var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(55% 40% at 50% -6%,rgba(139,92,255,.16),transparent 70%),radial-gradient(40% 30% at 90% 10%,rgba(61,139,255,.08),transparent 70%)}
+a{color:inherit}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;max-width:940px;margin:0 auto;padding:22px 20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500}.brand img{width:26px;height:26px;border-radius:50%}
+.pill{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:6px 12px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn)}
+nav{display:flex;gap:6px;align-items:center}nav a{font:500 12px var(--mono);color:var(--mut);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:7px 13px;transition:color .3s,border-color .3s}nav a:hover{color:var(--ink);border-color:rgba(255,255,255,.4)}
+main{position:relative;max-width:940px;margin:0 auto;padding:10px 20px 90px}
+.hero{display:flex;align-items:center;gap:26px;margin:18px 0 34px}
+.crystal{flex:none;width:96px;height:96px;border-radius:50%;background:url(/img/logo.jpg) center/cover;-webkit-mask:radial-gradient(circle,#000 50%,transparent 70%);mask:radial-gradient(circle,#000 50%,transparent 70%);animation:spin 50s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font:400 clamp(44px,7vw,72px)/.95 var(--serif);letter-spacing:-.02em}h1 em{font-style:italic}
+.sub{color:var(--mut);margin-top:10px;max-width:560px}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01));border:1px solid var(--line2);border-radius:22px;padding:26px;margin-bottom:16px;overflow:hidden}
+.card.step::before{content:"";position:absolute;left:0;top:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.9}
+.card.step::after{content:"";position:absolute;left:50%;top:-120px;width:420px;height:220px;translate:-50% 0;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
+.k{display:flex;align-items:center;gap:12px;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}.k i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}.k b{color:var(--ink);font-weight:500;text-transform:none;letter-spacing:.06em}
+h2{font:400 34px/1.05 var(--serif);letter-spacing:-.01em;margin-bottom:8px}h2 em{font-style:italic}
+.card p.d{color:var(--mut);font-size:14.5px;max-width:640px;margin-bottom:16px}.card p.d b{color:var(--ink);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.in{appearance:none;flex:1;min-width:200px;border:1px solid var(--line2);border-radius:14px;padding:13px 16px;font:400 15px var(--mono);color:var(--ink);background:rgba(0,0,0,.5);outline:none;transition:border-color .3s}.in:focus{border-color:rgba(255,255,255,.5)}
+.usd{position:relative;flex:1;min-width:150px}.usd span{position:absolute;left:16px;top:50%;translate:0 -50%;font:400 16px var(--mono);color:var(--dim)}.usd .in{width:100%;padding-left:34px}
+.btn{appearance:none;border:1px solid transparent;border-radius:999px;padding:12px 22px;font:500 14px var(--sans);color:#000;background:var(--ink);cursor:pointer;transition:transform .3s var(--ease),opacity .3s,background .3s,border-color .3s;white-space:nowrap}
+.btn:hover:not(:disabled){transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}.btn.ghost:hover:not(:disabled){border-color:rgba(255,255,255,.45)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.danger{background:transparent;color:#ffb4a8;border-color:rgba(255,122,107,.55)}.btn.danger:hover:not(:disabled){background:rgba(255,77,61,.12)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{appearance:none;font:500 13px var(--mono);color:var(--mut);background:none;border:1px solid var(--line2);border-radius:999px;padding:7px 13px;cursor:pointer;transition:color .3s,border-color .3s}.chip:hover,.chip.on{color:var(--ink);border-color:rgba(255,255,255,.5)}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;background:rgba(0,0,0,.45);font-size:14px;color:var(--mut)}.box b{color:var(--ink);font-weight:500}.box small{display:block;margin-top:4px;color:var(--dim);font:400 12px var(--mono)}
+.quote{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
+.quote div{background:#050505;padding:14px 16px}.quote span{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.quote b{display:block;margin-top:4px;font:400 26px var(--serif)}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font:400 12px var(--mono);color:var(--dim)}.qmeta .t.low{color:var(--warn)}
+.msg{font:500 14px var(--sans);margin-top:12px;min-height:21px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.caline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ca{font:400 13px var(--mono);word-break:break-all;color:var(--ink);background:rgba(0,0,0,.5);border:1px solid var(--line2);border-radius:12px;padding:9px 12px}
+.links{display:flex;gap:14px;flex-wrap:wrap;font:500 12px var(--mono)}.links a{color:var(--mut);text-decoration:none}.links a:hover{color:var(--ink)}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.acct .who{display:flex;align-items:center;gap:12px}.acct .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.acct .who b{font:500 14px var(--mono)}.acct .who small{display:block;color:var(--dim);font:400 12px var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
+.stats div{background:#050505;padding:16px 18px}.stats b{display:block;font:400 30px/1.1 var(--serif)}.stats span{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:11px 8px;border-top:1px solid var(--line)}th{color:var(--dim);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;border:0}td.num{font-family:var(--mono)}td a{color:var(--ink);text-decoration:none;font-family:var(--mono)}td a:hover{text-decoration:underline}
+.post{margin-top:14px;border:1px solid rgba(61,255,139,.3);border-radius:16px;padding:14px 16px;background:rgba(61,255,139,.04)}
+.post textarea{width:100%;min-height:110px;resize:vertical;margin:8px 0 10px;border:1px solid var(--line2);border-radius:12px;background:#000;color:var(--ink);font:400 13.5px/1.5 var(--mono);padding:12px}
+.post .k{margin:0}
+.gate{text-align:center;padding:40px 26px}.gate p{color:var(--mut);margin-bottom:18px}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82)}
+.modal .card{width:min(460px,100%);margin:0;animation:pop .4s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.modal h3{font:400 30px/1.05 var(--serif);margin-bottom:8px}.modal p{color:var(--mut);font-size:14.5px;margin-bottom:14px}.modal p b{color:var(--ink)}
+.modal .row{justify-content:flex-end;margin-top:16px}
+@media (max-width:760px){header{padding:16px}nav a:not(.keep){display:none}.hero{gap:16px}.crystal{width:64px;height:64px}main{padding:6px 14px 70px}.card{padding:20px 18px;border-radius:18px}h2{font-size:28px}.stats{grid-template-columns:1fr 1fr}.quote{grid-template-columns:1fr}.btn{flex:1}.row .in{min-width:0;flex-basis:100%}
+  thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:10px 0}td{display:inline-block;border:0;padding:2px 10px 2px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header><a href="/"><img src="/img/icon-64.png" alt="" width="26" height="26" style="border-radius:50%"> Quantum Flare</a><nav><a href="/">Site</a><a href="/proof">Proof</a></nav></header>
-<div class="wrap">
-  <h1>Owner <em>panel</em></h1>
-  <p class="sub">Connect any wallet and switch any time. Your wallet signs every transaction; the server never holds a key.</p>
+<header><a class="brand" href="/"><img src="/img/icon-64.png" alt="">Quantum Flare</a>
+  <nav><span class="pill"><i></i>Private panel</span><a href="/">Site</a><a href="/proof" class="keep">Proof</a><a href="https://x.com/quantumflarefun" target="_blank" rel="noopener">X</a></nav></header>
+<main>
+  <section class="hero"><div class="crystal" aria-hidden="true"></div><div><h1>Owner <em>panel</em></h1>
+    <p class="sub">Post the CA, buy back &amp; burn, dev burn. Your wallet signs every transaction; this server never holds a key.</p></div></section>
 
-  <div class="box gate" id="gate"><p id="gateMsg">Connect the owner wallet to continue.</p><button class="btn" id="connect">Connect wallet</button></div>
+  <div class="card gate" id="gate"><p id="gateMsg">Connect the owner wallet to continue.</p><button class="btn" id="connect">Connect wallet</button></div>
 
   <div id="panel" hidden>
-    <div class="box" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div style="font:500 14px var(--sans);color:var(--mut)">Signed in as <span id="who" class="ca" style="display:inline;padding:2px 8px"></span></div><div class="row"><button class="btn plain sm" id="switch">Switch wallet</button><button class="btn plain sm" id="out">Sign out</button></div></div></div>
+    <div class="card"><div class="acct"><div class="who"><span class="dot"></span><div><b id="who"></b><small id="whoMeta">Robinhood Chain</small></div></div>
+      <div class="row"><button class="btn ghost sm" id="switch">Switch wallet</button><button class="btn ghost sm" id="out">Sign out</button></div></div></div>
 
-    <div class="box" style="margin-bottom:16px">
-      <h2><span class="n">1</span>Post the CA</h2>
-      <p>Paste the $QFLARE contract address (a Pons launch on Robinhood Chain). It shows on quantumflare.fun, and every buy &amp; burn below uses it.</p>
-      <div id="caNow" class="ca" hidden></div>
-      <div class="row" style="margin-top:10px"><input class="in" id="caIn" placeholder="0x…" spellcheck="false" autocomplete="off"><button class="btn" id="caSave">Post CA</button></div>
+    <div class="stats" id="stats"></div>
+
+    <section class="card step" style="--c:#8b5cff">
+      <p class="k"><i></i>Step 1 <b>λ 405 nm</b></p>
+      <h2>Post the <em>CA</em></h2>
+      <p class="d">Paste the $QFLARE contract address from your Pons launch on Robinhood Chain. It is checked on chain, then shows on the site, on /proof and in the buy button.</p>
+      <div id="caNow" hidden><div class="caline"><span class="ca" id="caText"></span><button class="btn ghost sm" id="caCopy">Copy</button></div>
+        <div class="links" id="caLinks"></div></div>
+      <div class="row" style="margin-top:14px"><input class="in" id="caIn" placeholder="0x…" spellcheck="false" autocomplete="off"><button class="btn" id="caSave">Post CA</button></div>
       <div class="msg" id="caMsg"></div>
-    </div>
+    </section>
 
-    <div class="box" style="margin-bottom:16px">
-      <h2><span class="n">2</span>Buy back &amp; burn</h2>
-      <p>Enter dollars. Your wallet pays the ETH, and every token bought goes straight to <b>0x…dEaD</b> in the same transaction. Each buy is simulated on the chain first, with 5% slippage protection.</p>
-      <div class="row"><div class="usd"><span>$</span><input class="in" id="usd" inputmode="decimal" placeholder="10"></div><button class="btn plain" id="quote">Get quote</button><button class="btn" id="buy" disabled>Buy &amp; burn</button></div>
-      <div class="q" id="qBox" hidden></div>
+    <section class="card step" style="--c:#3dff8b">
+      <p class="k"><i></i>Step 2 <b>λ 532 nm</b></p>
+      <h2>Buy back <em>&amp; burn</em></h2>
+      <p class="d">Pick dollars. Your wallet pays the ETH and every token bought goes straight to <b>0x…dEaD</b> in the same transaction. The buy is simulated on chain first, with 5% slippage protection.</p>
+      <div class="chips" id="chips"><button class="chip" data-usd="5">$5</button><button class="chip" data-usd="10">$10</button><button class="chip" data-usd="25">$25</button><button class="chip" data-usd="50">$50</button><button class="chip" data-usd="100">$100</button></div>
+      <div class="row"><div class="usd"><span>$</span><input class="in" id="usd" inputmode="decimal" placeholder="10"></div><button class="btn ghost" id="quote">Get quote</button><button class="btn" id="buy" disabled>Buy &amp; burn</button></div>
+      <div id="qBox" hidden><div class="quote"><div><span>You pay</span><b id="qEth"></b></div><div><span>Burned, about</span><b id="qTok"></b></div><div><span>Minimum</span><b id="qMin"></b></div></div>
+        <div class="qmeta"><span id="qPath"></span><span class="t" id="qTime"></span></div></div>
       <div class="msg" id="buyMsg"></div>
-    </div>
+      <div class="post" id="buyPost" hidden></div>
+    </section>
 
-    <div class="box" style="margin-bottom:16px">
-      <h2><span class="n">3</span>Dev burn: all supply</h2>
-      <p>Sends <b>every $QFLARE this wallet holds</b> to 0x…dEaD with one transfer. This cannot be undone. On Pons the deployer only holds tokens if the launch had a dev buy.</p>
-      <div class="q" id="devBox">Post the CA first.</div>
-      <div class="row" style="margin-top:12px"><button class="btn red" id="devBurn" disabled>Burn all my tokens</button></div>
+    <section class="card step" style="--c:#ff4d3d">
+      <p class="k"><i></i>Step 3 <b>λ 650 nm</b></p>
+      <h2>Dev <em>burn</em></h2>
+      <p class="d">Sends <b>every $QFLARE this wallet holds</b> to 0x…dEaD in one transfer. It cannot be undone. On Pons the deployer only holds tokens if the launch had a dev buy.</p>
+      <div class="box" id="devBox">Post the CA first.</div>
+      <div class="row" style="margin-top:14px"><button class="btn danger" id="devBurn" disabled>Burn all my tokens</button></div>
       <div class="msg" id="devMsg"></div>
-    </div>
+      <div class="post" id="devPost" hidden></div>
+    </section>
 
-    <div class="box">
-      <h2>Burns</h2>
-      <div class="stats" id="stats"></div>
-      <table style="margin-top:10px"><thead><tr><th>When</th><th>Kind</th><th>Tokens</th><th>Paid</th><th>Tx</th></tr></thead><tbody id="log"><tr><td colspan="5">No burns yet.</td></tr></tbody></table>
-    </div>
+    <section class="card">
+      <p class="k" style="--c:#f2f1ee"><i></i>Ledger</p>
+      <h2>Every <em>burn</em></h2>
+      <p class="d">Each burn is read back from the chain before it is listed here, on the site and on /proof.</p>
+      <table><thead><tr><th>When</th><th>Kind</th><th>Tokens</th><th>Paid</th><th>Tx</th></tr></thead><tbody id="log"><tr><td colspan="5">No burns yet.</td></tr></tbody></table>
+    </section>
   </div>
-</div>
+</main>
+
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h3 id="mTitle"></h3><p id="mText"></p><input class="in" id="mInput" hidden autocomplete="off" spellcheck="false" style="width:100%">
+  <div class="row"><button class="btn ghost" id="mNo">Cancel</button><button class="btn" id="mYes">Confirm</button></div></div></div>
+
 <script type="module">
 import { getWallet, forgetWallet, walletName, pickAccount } from "/owner-wallet.js";
 const $ = (s) => document.querySelector(s);
-const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n = (x, d = 0) => Number(x || 0).toLocaleString("en-US", { maximumFractionDigits: d });
+const short = (a) => String(a || "").slice(0, 6) + "…" + String(a || "").slice(-4);
 const PANEL_KEY = (location.pathname.match(/owner-([0-9a-f]+)/) || [])[1] || "";
+const RH_RPC = "https://rpc.mainnet.chain.robinhood.com", EXPLORER = "https://robinhoodchain.blockscout.com";
+const QUOTE_TTL = 45;
 async function api(path, body) {
   const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-panel-key": PANEL_KEY }, credentials: "same-origin", body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { status: r.status }); return j;
 }
 const say = (id, text, kind = "") => { const m = $(id); m.textContent = text; m.className = "msg " + kind; };
-let ME = null, VIEW = null, Q = null, account = null;
+let ME = null, VIEW = null, Q = null, qTimer = null, account = null;
+
+// ---------- confirm dialog (no browser popups) ----------
+function ask({ title, text, word, yes = "Confirm", danger = false }) {
+  return new Promise((done) => {
+    $("#mTitle").textContent = title; $("#mText").innerHTML = text; $("#mYes").textContent = yes;
+    $("#mYes").className = "btn" + (danger ? " danger" : ""); $("#mInput").hidden = !word; $("#mInput").value = "";
+    $("#mInput").placeholder = word ? `Type ${word}` : ""; $("#mYes").disabled = !!word; $("#modal").hidden = false;
+    (word ? $("#mInput") : $("#mYes")).focus();
+    const close = (v) => { $("#modal").hidden = true; $("#mYes").onclick = $("#mNo").onclick = $("#mInput").oninput = null; done(v); };
+    $("#mInput").oninput = () => { $("#mYes").disabled = $("#mInput").value.trim().toUpperCase() !== word; };
+    $("#mYes").onclick = () => close(true); $("#mNo").onclick = () => close(false);
+  });
+}
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#mNo").click(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) $("#mNo").click(); });
 
 // ---------- wallet ----------
-async function wallet(force = false) {
-  const eth = (await getWallet({ force })).provider;
-  [account] = await eth.request({ method: "eth_requestAccounts" }); return eth;
-}
+async function wallet(force = false) { const eth = (await getWallet({ force })).provider; [account] = await eth.request({ method: "eth_requestAccounts" }); return eth; }
 async function onChain(eth) {
   const want = ME?.chainId || 4663, hex = "0x" + want.toString(16);
   if (parseInt(await eth.request({ method: "eth_chainId" }), 16) === want) return;
   try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
-  catch { await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "Robinhood Chain", rpcUrls: ["https://rpc.mainnet.chain.robinhood.com"], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, blockExplorerUrls: ["https://robinhoodchain.blockscout.com"] }] }); }
+  catch { await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "Robinhood Chain", rpcUrls: [RH_RPC], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, blockExplorerUrls: [EXPLORER] }] }); }
 }
-/** Sends a transaction prepared by the server from the connected wallet and waits for it. */
+/** Sends a transaction the server prepared, from the connected wallet, and waits for it. */
 async function sendTx(tx, msgId) {
   const eth = await wallet(); await onChain(eth);
-  if (account.toLowerCase() !== ME.wallet) throw new Error("Switch your wallet back to " + ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + ", the wallet you signed in with.");
+  if (account.toLowerCase() !== ME.wallet) throw new Error("Switch your wallet back to " + short(ME.wallet) + ", the wallet you signed in with.");
   say(msgId, "Confirm in your wallet…");
   const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from: account, ...(tx.to ? { to: tx.to } : {}), value: tx.value || "0x0", data: tx.data, ...(tx.gas ? { gas: tx.gas } : {}) }] });
   say(msgId, "Sent. Waiting for the chain…");
   for (let i = 0; i < 120; i++) {
     const r = await eth.request({ method: "eth_getTransactionReceipt", params: [hash] }).catch(() => null);
-    if (r) { if (r.status !== "0x1") throw new Error("The transaction failed on chain."); return hash; }
+    if (r) { if (r.status !== "0x1") throw new Error("The transaction failed on chain: " + hash); return hash; }
     await new Promise((s) => setTimeout(s, 2000));
   }
   throw new Error("Still waiting for the chain. Check the transaction in your wallet: " + hash);
 }
+async function ethBalance() {
+  try {
+    const r = await fetch(RH_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [ME.wallet, "latest"] }), signal: AbortSignal.timeout(6000) });
+    const j = await r.json(); return Number(BigInt(j.result)) / 1e18;
+  } catch { return null; }
+}
 
-// ---------- sign-in (the same wallet sign-in as the game) ----------
+// ---------- sign-in ----------
 async function signIn() {
-  // always ask: which wallet, then which account inside it
   const eth = (await getWallet({ force: true, ask: true })).provider; account = await pickAccount(eth);
   const { nonce, message } = await api("/api/auth/nonce", { wallet: account });
   const hex = "0x" + [...new TextEncoder().encode(message)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -125,8 +197,10 @@ async function signIn() {
 async function boot() {
   try { ME = await api("/api/panel/me"); } catch (e) { if (e.status === 401) { ME = null; return showGate(); } throw e; }
   if (!ME.wallet) { ME = null; return showGate(); }
-  if (!ME.owner) return showGate(ME.ownersSet ? "This wallet (" + ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + ") is not an owner of the panel. Sign out and connect the owner wallet." : "No owner wallet is set on the server yet. The operator adds the owner wallet first, then it can sign in here.", true);
-  $("#gate").hidden = true; $("#panel").hidden = false; $("#who").textContent = ME.wallet.slice(0, 6) + "…" + ME.wallet.slice(-4) + (walletName() ? " · " + walletName() : "");
+  if (!ME.owner) return showGate("This wallet (" + short(ME.wallet) + ") is not the owner of this panel. Sign out and connect the owner wallet.", true);
+  $("#gate").hidden = true; $("#panel").hidden = false;
+  $("#who").textContent = short(ME.wallet); $("#whoMeta").textContent = (walletName() ? walletName() + " · " : "") + "Robinhood Chain";
+  ethBalance().then((b) => { if (b != null) $("#whoMeta").textContent = (walletName() ? walletName() + " · " : "") + n(b, 5) + " ETH on Robinhood Chain"; });
   await refresh();
 }
 function showGate(text, outBtn) {
@@ -141,60 +215,89 @@ $("#connect").onclick = async () => {
 $("#out").onclick = async () => { await api("/api/auth/logout", {}).catch(() => {}); showGate(); };
 $("#switch").onclick = async () => { await api("/api/auth/logout", {}).catch(() => {}); forgetWallet(); showGate("Pick the wallet you want to use."); $("#connect").click(); };
 
-// ---------- what is set, and the burn log ----------
+// ---------- state: CA, stats, ledger ----------
 async function refresh() {
   ME = await api("/api/panel/me").catch(() => ME); VIEW = await api("/api/token").catch(() => VIEW);
-  $("#caNow").hidden = !ME.ca; if (ME.ca) $("#caNow").innerHTML = `Current CA (${"Pons"}): ${esc(ME.ca)}`;
-  const v = VIEW || {}; const t = v.totals || {};
-  $("#stats").innerHTML = v.live ? `<div><b>${v.burnedPct != null ? v.burnedPct.toFixed(2) + "%" : "—"}</b><span>of supply burned</span></div><div><b>$${n(t.buybackUsd, 2)}</b><span>bought back (${t.buybacks || 0})</span></div><div><b>${n(t.devTokens)}</b><span>dev tokens burned</span></div>` : `<div><b>—</b><span>Post the CA to see burns</span></div>`;
-  $("#log").innerHTML = (v.burns || []).length ? v.burns.map((b) => `<tr><td>${esc(new Date(b.t).toLocaleString())}</td><td>${b.kind === "buyback" ? "Buy & burn" : b.kind === "dev" ? "Dev burn" : "Burn"}</td><td>${n(b.amount)}</td><td>${b.usd != null ? "$" + n(b.usd, 2) : b.eth ? n(b.eth, 5) + " ETH" : "—"}</td><td><a href="${esc((v.explorer || "").replace(/\/token\/.*/, ""))}/tx/${esc(b.tx)}" target="_blank" rel="noopener">${esc(b.tx.slice(0, 10))}…</a></td></tr>`).join("") : `<tr><td colspan="5">No burns yet.</td></tr>`;
+  const v = VIEW || {}, t = v.totals || {};
+  $("#caNow").hidden = !ME.ca;
+  if (ME.ca) {
+    $("#caText").textContent = ME.ca; $("#caSave").textContent = "Replace CA";
+    $("#caLinks").innerHTML = `<a href="/#token" target="_blank" rel="noopener">On the site ↗</a><a href="${esc(v.explorer || EXPLORER + "/token/" + ME.ca)}" target="_blank" rel="noopener">Blockscout ↗</a>${v.buy ? `<a href="${esc(v.buy)}" target="_blank" rel="noopener">Pons ↗</a>` : ""}<a href="/proof" target="_blank" rel="noopener">Proof ↗</a>`;
+  } else $("#caSave").textContent = "Post CA";
+  $("#stats").innerHTML = v.live
+    ? `<div><b>${v.burnedPct != null ? v.burnedPct.toFixed(2) + "%" : "—"}</b><span>supply burned</span></div><div><b>${n(t.burns)}</b><span>burns</span></div><div><b>$${n(t.buybackUsd, 2)}</b><span>bought back</span></div><div><b>${n(t.devTokens)}</b><span>dev tokens burned</span></div>`
+    : `<div><b>—</b><span>supply burned</span></div><div><b>0</b><span>burns</span></div><div><b>$0</b><span>bought back</span></div><div><b>CA</b><span>not posted yet</span></div>`;
+  const tx = (h) => `${EXPLORER}/tx/${h}`;
+  $("#log").innerHTML = (v.burns || []).length ? v.burns.map((b) => `<tr><td>${esc(new Date(b.t).toLocaleString())}</td><td>${b.kind === "buyback" ? "Buy & burn" : b.kind === "dev" ? "Dev burn" : "Burn"}</td><td class="num">${n(b.amount)}</td><td class="num">${b.usd != null ? "$" + n(b.usd, 2) : b.eth ? n(b.eth, 5) + " ETH" : "—"}</td><td><a href="${esc(tx(b.tx))}" target="_blank" rel="noopener">${esc(b.tx.slice(0, 10))}…</a></td></tr>`).join("") : `<tr><td colspan="5">No burns yet.</td></tr>`;
   await devInfo();
 }
-
 async function devInfo() {
   $("#devBurn").disabled = true;
   if (!ME.ca) { $("#devBox").textContent = "Post the CA first."; return null; }
-  try { const d = await api("/api/panel/devburn", {}); $("#devBox").innerHTML = `This wallet holds <b>${n(d.amount)} $${esc(d.symbol)}</b>. All of it will go to 0x…dEaD.`; $("#devBurn").disabled = false; return d; }
+  try { const d = await api("/api/panel/devburn", {}); $("#devBox").innerHTML = `This wallet holds <b>${n(d.amount)} $${esc(d.symbol)}</b>. All of it goes to 0x…dEaD.`; $("#devBurn").disabled = false; return d; }
   catch (e) { $("#devBox").textContent = e.message; return null; }
 }
+function postKit(boxId, kind, amount, symbol, hash) {
+  const burns = (VIEW?.totals?.burns || 0), pct = VIEW?.burnedPct != null ? VIEW.burnedPct.toFixed(2) + "%" : null;
+  const text = (kind === "dev" ? `Dev burn: ${n(amount)} $${symbol} sent to 0x…dEaD.` : `Flare burn #${burns}: ${n(amount)} $${symbol} bought back and sent to 0x…dEaD.`)
+    + (pct ? `\n\n${pct} of supply burned so far.` : "") + `\n\nTx: ${EXPLORER}/tx/${hash}\nEvery burn: quantumflare.fun/proof`;
+  const box = $(boxId); box.hidden = false;
+  box.innerHTML = `<p class="k" style="--c:#3dff8b"><i></i>Ready to post on X</p><textarea readonly>${esc(text)}</textarea><div class="row"><button class="btn ghost sm" data-copy>Copy text</button><a class="btn sm" href="https://x.com/intent/post?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Open in X</a></div>`;
+  box.querySelector("[data-copy]").onclick = async (e) => { try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch {} };
+}
 
-// ---------- 1. the CA ----------
+// ---------- 1. CA ----------
+$("#caCopy").onclick = async (e) => { try { await navigator.clipboard.writeText(ME.ca); e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1400); } catch {} };
 $("#caSave").onclick = async () => {
-  try { $("#caSave").disabled = true; say("#caMsg", "Checking the address on the chain…"); const r = await api("/api/panel/ca", { ca: $("#caIn").value.trim() });
-    say("#caMsg", `Posted: $${r.symbol} · ${"Pons"}. It now shows on the site.`, "okk"); $("#caIn").value = ""; await refresh(); }
+  const ca = $("#caIn").value.trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) return say("#caMsg", "Paste a full contract address: 0x followed by 40 characters.", "err");
+  if (ME.ca && ME.ca.toLowerCase() !== ca.toLowerCase()) {
+    const ok = await ask({ title: "Replace the CA?", text: `The site shows <b>${esc(short(ME.ca))}</b> now. Every visitor, the buy button and /proof will switch to <b>${esc(short(ca))}</b>.`, yes: "Replace CA" });
+    if (!ok) return say("#caMsg", "Kept the current CA.");
+  }
+  try { $("#caSave").disabled = true; say("#caMsg", "Checking the address on the chain…"); const r = await api("/api/panel/ca", { ca });
+    $("#caIn").value = ""; await refresh(); say("#caMsg", `Posted: ${r.symbol}. It now shows on the site and on /proof.`, "ok"); }
   catch (e) { say("#caMsg", e.message, "err"); } finally { $("#caSave").disabled = false; }
 };
 
 // ---------- 2. buy & burn ----------
-$("#usd").oninput = () => { Q = null; $("#buy").disabled = true; $("#qBox").hidden = true; };
+const dropQuote = (why) => { Q = null; clearInterval(qTimer); $("#buy").disabled = true; $("#qBox").hidden = true; if (why) say("#buyMsg", why); };
+$("#chips").onclick = (e) => { const c = e.target.closest("[data-usd]"); if (!c) return; $("#usd").value = c.dataset.usd; [...$("#chips").children].forEach((x) => x.classList.toggle("on", x === c)); dropQuote(); $("#quote").click(); };
+$("#usd").oninput = () => { [...$("#chips").children].forEach((x) => x.classList.remove("on")); dropQuote(); };
 $("#quote").onclick = async () => {
-  try { $("#quote").disabled = true; say("#buyMsg", "Simulating on the chain…"); Q = await api("/api/panel/quote", { usd: $("#usd").value });
-    $("#qBox").hidden = false; $("#qBox").innerHTML = `$${n(Q.usd, 2)} = <b>${Q.eth.toFixed(6)} ETH</b> (ETH at $${n(Q.ethUsd, 2)}) → about <b>${n(Q.tokens)} $${esc(Q.symbol)}</b> to 0x…dEaD<br><small>At least ${n(Q.minTokens)} or the transaction reverts · via ${esc(Q.path)}</small>`;
-    $("#buy").disabled = false; say("#buyMsg", "Quote ready. Press Buy & burn to sign it in your wallet."); }
-  catch (e) { Q = null; $("#buy").disabled = true; say("#buyMsg", e.message, "err"); } finally { $("#quote").disabled = false; }
+  try { $("#quote").disabled = true; dropQuote(); say("#buyMsg", "Simulating the buy on chain…"); Q = await api("/api/panel/quote", { usd: $("#usd").value });
+    $("#qEth").textContent = Q.eth.toFixed(6) + " ETH"; $("#qTok").textContent = n(Q.tokens); $("#qMin").textContent = n(Q.minTokens);
+    $("#qPath").textContent = `$${n(Q.usd, 2)} at ETH $${n(Q.ethUsd, 2)} · via ${Q.path}`; $("#qBox").hidden = false; $("#buy").disabled = false;
+    let left = QUOTE_TTL; const tick = () => { $("#qTime").textContent = `quote valid ${left}s`; $("#qTime").className = "t" + (left <= 10 ? " low" : ""); if (left-- <= 0) dropQuote("The quote expired: prices move. Get a new quote."); };
+    tick(); qTimer = setInterval(tick, 1000); say("#buyMsg", "Quote ready. Press Buy & burn to sign it in your wallet."); }
+  catch (e) { dropQuote(); say("#buyMsg", e.message, "err"); } finally { $("#quote").disabled = false; }
 };
 $("#buy").onclick = async () => {
-  if (!Q) return; const q = Q;
-  try { $("#buy").disabled = true; const hash = await sendTx(q.tx, "#buyMsg"); say("#buyMsg", "Confirmed. Logging the burn…");
-    const rec = await api("/api/panel/record", { hash }); say("#buyMsg", `Done: ${n(rec.amount)} $${esc(q.symbol)} burned.`, "okk"); Q = null; $("#qBox").hidden = true; $("#usd").value = ""; await refresh(); }
-  catch (e) { say("#buyMsg", e.code === 4001 ? "Cancelled in the wallet." : e.message, "err"); $("#buy").disabled = !Q; }
+  if (!Q) return; const q = Q; clearInterval(qTimer); $("#qTime").textContent = "signing";
+  try { $("#buy").disabled = true; const hash = await sendTx(q.tx, "#buyMsg"); say("#buyMsg", "Confirmed. Reading the burn back from the chain…");
+    const rec = await api("/api/panel/record", { hash }); dropQuote(); $("#usd").value = ""; await refresh();
+    say("#buyMsg", `Done: ${n(rec.amount)} $${q.symbol} burned.`, "ok"); postKit("#buyPost", "buyback", rec.amount, q.symbol, hash); }
+  catch (e) { say("#buyMsg", e.code === 4001 ? "Cancelled in the wallet." : e.message, "err"); dropQuote(); }
 };
 
 // ---------- 3. dev burn ----------
 $("#devBurn").onclick = async () => {
   try { $("#devBurn").disabled = true; const d = await api("/api/panel/devburn", {});
-    if (!window.confirm || !confirm(`Burn all ${n(d.amount)} $${d.symbol} in this wallet? This cannot be undone.`)) { $("#devBurn").disabled = false; return; }
-    const hash = await sendTx(d.tx, "#devMsg"); say("#devMsg", "Confirmed. Logging the burn…");
-    const rec = await api("/api/panel/record", { hash }); say("#devMsg", `Done: ${n(rec.amount)} $${esc(d.symbol)} burned.`, "okk"); await refresh(); }
+    const ok = await ask({ title: "Burn the whole dev bag?", text: `All <b>${n(d.amount)} $${esc(d.symbol)}</b> in ${esc(short(ME.wallet))} go to 0x…dEaD. This cannot be undone. Type <b>BURN</b> to confirm.`, word: "BURN", yes: "Burn all", danger: true });
+    if (!ok) { say("#devMsg", "Nothing was sent."); return devInfo(); }
+    const hash = await sendTx(d.tx, "#devMsg"); say("#devMsg", "Confirmed. Reading the burn back from the chain…");
+    const rec = await api("/api/panel/record", { hash }); await refresh();
+    say("#devMsg", `Done: ${n(rec.amount)} $${d.symbol} burned.`, "ok"); postKit("#devPost", "dev", rec.amount, d.symbol, hash); }
   catch (e) { say("#devMsg", e.code === 4001 ? "Cancelled in the wallet." : e.message, "err"); await devInfo(); }
 };
-// when the account is switched inside the wallet (OKX, MetaMask…), follow it: sign out and ask to connect again
+
+// follow an account switch inside the wallet: sign out and ask to connect again
 let watching = false;
 async function watchAccounts() {
   if (watching) return; watching = true;
   try { const p = (await getWallet()).provider; p.on?.("accountsChanged", async (accs) => {
     const a = String(accs?.[0] || "").toLowerCase(); if (!a || (ME && a === ME.wallet)) return;
-    await api("/api/auth/logout", {}).catch(() => {}); showGate("Your wallet switched to " + a.slice(0, 6) + "…" + a.slice(-4) + ". Press Connect wallet to use it."); $("#connect").dataset.out = ""; $("#connect").textContent = "Connect wallet";
+    await api("/api/auth/logout", {}).catch(() => {}); showGate("Your wallet switched to " + short(a) + ". Press Connect wallet to use it."); $("#connect").dataset.out = ""; $("#connect").textContent = "Connect wallet";
   }); } catch {}
 }
 boot().then(watchAccounts).catch((e) => showGate(e.message));
