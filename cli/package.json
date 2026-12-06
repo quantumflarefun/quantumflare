@@ -1,0 +1,16 @@
+{
+  "name": "quantumflare",
+  "version": "0.1.0",
+  "description": "Is your wallet already in the light? Checks if an EVM or Bitcoin address has revealed its public key on chain (Robinhood Chain, Ethereum, Base, Arbitrum, Bitcoin). Read-only.",
+  "homepage": "https://quantumflare.fun",
+  "repository": { "type": "git", "url": "git+https://github.com/quantumflarefun/quantumflare.git", "directory": "cli" },
+  "bugs": { "url": "https://github.com/quantumflarefun/quantumflare/issues" },
+  "author": "Quantum Flare",
+  "license": "MIT",
+  "bin": { "quantumflare": "bin/quantumflare.js" },
+  "main": "src/scan.js",
+  "files": ["bin", "src", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test test/" },
+  "engines": { "node": ">=18" },
+  "keywords": ["quantum", "post-quantum", "bitcoin", "ethereum", "robinhood-chain", "wallet", "security", "public-key", "scanner", "cli"]
+}
