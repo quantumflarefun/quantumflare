@@ -216,21 +216,29 @@
     fetch("/api/exposure?address=" + encodeURIComponent(a)).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
       var j = x.j; done();
       if (!x.ok) { show('<p class="verdict">' + esc(j.error || "Could not read that address.") + "</p>"); tag.textContent = "Not an address"; if (sc) sc.tween("e", -0.35, 900); return; }
-      var rows = (j.chains || []).map(function (c, i) {
-        var s = c.error ? "no answer" : c.contract ? "contract, no key" : c.exposed ? (c.spent != null ? "spent " + c.spent + "×" : "key out · " + Number(c.nonce).toLocaleString("en-US") + " tx") : "key hidden";
-        return '<div class="chain' + (c.exposed ? " on" : "") + '" style="--i:' + i + '"><b>' + esc(c.name) + "</b><span>" + esc(s) + "</span></div>";
+      var chains = j.chains || [], silent = chains.length && chains.every(function (c) { return c.error; });
+      if (silent) { show('<p class="verdict">No chain answered. <em>Try again in a moment.</em></p><p>The public nodes did not reply. Nothing was counted.</p>'); tag.textContent = "No answer"; if (sc) sc.tween("e", -0.35, 900); return; }
+      var rows = chains.map(function (c, i) {
+        var s = c.error ? "no answer" : c.contract ? "contract, no key" : c.exposed ? (c.spent != null ? (c.spent ? "spent " + n(c.spent) + "× · key out" : "taproot · key out") : "key out · " + n(c.nonce) + " tx") : "key hidden";
+        var bal = !c.error && c.balance > 0 ? '<i>' + amt(c.balance) + " " + esc(c.sym || "") + "</i>" : "";
+        return '<div class="chain' + (c.exposed ? " on" : "") + (c.error ? " off" : "") + '" style="--i:' + i + '"><b>' + esc(c.name) + "</b><span>" + esc(s) + "</span>" + bal + "</div>";
       }).join("");
       var hot = !!j.exposed && j.kind !== "burn" && j.kind !== "contract";
       var head = j.kind === "burn" ? "A burn address. <em>Nobody holds its key.</em>" : j.kind === "contract" ? "A contract. <em>No private key to crack.</em>" :
         hot ? "Exposed. <em>Its key is in the light.</em>" : "Hidden. <em>Its key is still in the dark.</em>";
-      var tip = hot ? "Funds here would be among the first a quantum computer could reach. A fresh address that has never spent keeps its key hidden." : "Keep it that way: once an address spends, its key becomes public.";
-      show('<p class="verdict">' + head + "</p><p>" + esc(tip) + '</p><div class="chains">' + rows + "</div>" + shareLink(hot, j.kind), hot ? "exposed" : "hidden");
+      var lit = {}; chains.forEach(function (c) { if (c.exposed && c.balance > 0) lit[c.sym] = (lit[c.sym] || 0) + c.balance; });
+      var litTxt = Object.keys(lit).map(function (k) { return amt(lit[k]) + " " + k; }).join(" + ");
+      var tip = hot ? (litTxt ? litTxt + " sits behind this exposed key. " : "") + "Funds here would be among the first a quantum computer could reach. A fresh address that has never spent keeps its key hidden." : "Keep it that way: once an address spends, its key becomes public.";
+      var who = '<p class="who">' + (j.ens ? "<b>" + esc(j.ens) + "</b> → " : "") + esc(short(j.address)) + "</p>";
+      show(who + '<p class="verdict">' + head + "</p><p>" + esc(tip) + '</p><div class="chains">' + rows + "</div>" + shareLink(hot, j.kind), hot ? "exposed" : "hidden");
       tag.textContent = hot ? "Key exposed · light passes" : "Key hidden · glass holds";
       if (sc) sc.tween("e", hot ? 1 : -1, 1400);
       loadStats();
     }).catch(function () { done(); show('<p class="verdict">Network error. Try again.</p>'); tag.textContent = "Waiting for a wallet"; });
   });
 
+  function amt(x) { x = Number(x) || 0; return x === 0 ? "0" : x < 0.0001 ? "<0.0001" : x.toLocaleString("en-US", { maximumFractionDigits: x < 1 ? 4 : x < 1000 ? 3 : 0 }); }
+  function short(a) { a = String(a || ""); return a.length > 20 ? a.slice(0, 8) + "…" + a.slice(-6) : a; }
   function shareLink(hot, kind) {
     if (kind === "burn" || kind === "contract") return "";
     var txt = hot ? "My wallet is already in the light. Its public key is on chain, waiting for a quantum machine.\n\nCheck yours before the flare:" : "My wallet is still in the dark. Its key is hidden from a quantum machine, for now.\n\nCheck yours before the flare:";
@@ -241,7 +249,7 @@
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-copy"), a = ($("#addr") || {}).value || ""; a = a.trim();
-      if (/^0x[0-9a-fA-F]{40}$/.test(a) || /^(bc1|[13])[0-9a-zA-Z]{20,}$/.test(a)) t += a;
+      if (/^0x[0-9a-fA-F]{40}$/.test(a) || /^(bc1|[13])[0-9a-zA-Z]{20,}$/.test(a) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(a)) t += a;
       try { navigator.clipboard.writeText(t.trim()); b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1400); } catch (e) {}
     });
   });

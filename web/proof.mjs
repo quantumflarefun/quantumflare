@@ -27,19 +27,55 @@ export function createProof({ token, scans, rpc }) {
   const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   async function html() {
     const v = await build();
-    const rows = v.claims.map((c) => `<tr><td><b>${esc(c.claim)}</b><div class="ev">${esc(c.evidence)}</div></td><td><span class="st ${c.status.replace(" ", "-")}">${esc(c.status.toUpperCase())}</span></td><td>${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">evidence</a>` : ""}</td></tr>`).join("");
+    const SPEC = ["#8b5cff", "#3d8bff", "#3dd6ff", "#3dff8b", "#ffe83d", "#ffa33d", "#ff4d3d"];
+    const rows = v.claims.map((c, i) => `<li style="--c:${SPEC[i % SPEC.length]};--i:${i}"><span class="n">${String(i + 1).padStart(2, "0")}</span><div class="t"><b>${esc(c.claim)}</b><p>${esc(c.evidence)}</p></div><span class="st ${c.status.replace(" ", "-")}"><i></i>${esc(c.status)}</span>${c.link ? `<a class="ev" href="${esc(c.link)}" ${/^https?:/.test(c.link) ? 'target="_blank" rel="noopener"' : ""}>Evidence ↗</a>` : '<span class="ev none">—</span>'}</li>`).join("");
+    const when = v.checkedAt.replace("T", " ").slice(0, 19);
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof · Quantum Flare</title>
-<meta name="description" content="Every Quantum Flare claim with live evidence."><link rel="icon" type="image/png" href="/img/icon-64.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#020203 radial-gradient(ellipse at 50% -20%,#17131f,transparent 60%) no-repeat;color:#ededf2;font:400 15px/1.55 Inter,system-ui,sans-serif}main{max-width:960px;margin:0 auto;padding:28px 18px 70px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}header a{color:#9a9aa6;text-decoration:none;font-size:14px}.b{display:flex;align-items:center;gap:10px;color:#ededf2!important;font-weight:600}.b img{border-radius:50%}
-h1{font:600 clamp(40px,7vw,72px)/1 Inter,sans-serif;letter-spacing:-.045em;margin:0 0 12px}h1 em{font:italic 400 1.05em 'Instrument Serif',serif}p.s{color:#9a9aa6;margin:0 0 36px}
-table{width:100%;border-collapse:collapse}td{padding:18px 10px;border-top:1px solid rgba(237,237,242,.09);vertical-align:top}td:last-child{white-space:nowrap;font-size:13px}td a{color:#d8cfff}
-.ev{color:#9a9aa6;font:400 12.5px 'JetBrains Mono',monospace;margin-top:6px;word-break:break-word}.st{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.1em;border-radius:999px;padding:4px 10px;border:1px solid rgba(237,237,242,.16);color:#9a9aa6}
-.st.live{color:#9fe6c3;border-color:rgba(159,230,195,.4)}.st.at-launch{color:#d8cfff;border-color:rgba(185,166,255,.4)}.st.pending{color:#ffb08a;border-color:rgba(255,176,138,.4)}</style></head>
-<body><main><header><a class="b" href="/"><img src="/img/icon-64.png" alt="" width="26" height="26">Quantum Flare</a><a href="/proof.json">proof.json</a></header>
-<h1>Proof, <em>checked live.</em></h1><p class="s">${v.live} of ${v.total} claims live · checked ${esc(v.checkedAt.replace("T", " ").slice(0, 19))} UTC</p>
-<table>${rows}</table></main></body></html>`;
+<meta name="description" content="Every Quantum Flare claim, checked live with its evidence."><meta name="theme-color" content="#000000">
+<link rel="canonical" href="${SITE}/proof"><meta property="og:title" content="Proof · Quantum Flare"><meta property="og:description" content="Every claim, checked live with its evidence."><meta property="og:image" content="${SITE}/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/img/icon-64.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f2f1ee;--mut:#aeada8;--dim:#86857f;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--spectrum:linear-gradient(90deg,#8b5cff,#3d8bff,#3dd6ff,#3dff8b,#ffe83d,#ffa33d,#ff4d3d);--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}body{margin:0;background:#000;color:var(--ink);font:400 15px/1.6 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 78% 8%,rgba(139,92,255,.16),transparent 70%),radial-gradient(40% 35% at 15% 0%,rgba(61,139,255,.10),transparent 70%)}
+main{position:relative;max-width:1080px;margin:0 auto;padding:28px 28px 90px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:84px}
+.b{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:500}.b img{width:26px;height:26px;border-radius:50%}
+nav{display:flex;gap:6px}nav a{color:var(--mut);text-decoration:none;font:500 12px 'Geist Mono',monospace;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;transition:color .3s,border-color .3s}nav a:hover{color:var(--ink);border-color:rgba(255,255,255,.4)}
+.hero{display:grid;grid-template-columns:1fr 240px;gap:40px;align-items:center;margin-bottom:56px}
+.k{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:500 12px 'Geist Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.k i{width:8px;height:8px;border-radius:50%;background:#3dff8b;box-shadow:0 0 14px #3dff8b;animation:p 2.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+h1{margin:0;font:400 clamp(52px,8.4vw,108px)/.92 'Instrument Serif',serif;letter-spacing:-.025em}h1 em{font-style:italic}
+.sub{margin:22px 0 0;color:var(--mut);max-width:520px}
+.score{margin-top:30px;display:flex;align-items:baseline;gap:14px}.score b{font:400 64px/1 'Instrument Serif',serif}.score span{font:500 12px 'Geist Mono',monospace;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.bar{height:2px;background:var(--line);margin-top:14px;max-width:360px;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:${Math.round(v.live / v.total * 100)}%;background:var(--spectrum);animation:g 1.4s var(--ease) both}
+@keyframes g{from{width:0}}
+.crystal{width:240px;height:240px;border-radius:50%;background:url(/img/logo.jpg) center/cover;-webkit-mask:radial-gradient(circle,#000 52%,transparent 70%);mask:radial-gradient(circle,#000 52%,transparent 70%);animation:r 60s linear infinite;filter:saturate(1.1)}
+@keyframes r{to{transform:rotate(360deg)}}
+ol{list-style:none;margin:0;padding:0}
+li{position:relative;display:grid;grid-template-columns:44px 1fr auto 96px;gap:18px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line);animation:in .9s var(--ease) both;animation-delay:calc(var(--i) * 70ms)}
+li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--c);transition:width .8s var(--ease)}li:hover::before{width:100%}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.n{font:500 12px 'Geist Mono',monospace;color:var(--c);padding-top:3px}
+.t b{display:block;font-weight:500;font-size:16px}.t p{margin:6px 0 0;color:var(--mut);font:400 12.5px/1.6 'Geist Mono',monospace;word-break:break-word}
+.st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:500 11px 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;color:var(--mut)}.st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.live{color:#3dff8b;border-color:rgba(61,255,139,.35)}.st.at-launch{color:#b9a6ff;border-color:rgba(139,92,255,.4)}.st.pending{color:#ffb08a;border-color:rgba(255,163,61,.4)}
+.ev{justify-self:end;padding-top:3px;font:500 12px 'Geist Mono',monospace;color:var(--ink);text-decoration:none;opacity:.85}.ev:hover{opacity:1}.ev.none{color:var(--dim)}
+.foot{margin-top:40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--dim);font:500 12px 'Geist Mono',monospace}.foot a{color:var(--mut)}
+.line{height:1px;background:var(--spectrum);opacity:.5;margin:0 0 40px}
+@media (max-width:760px){main{padding:20px 18px 70px}header{margin-bottom:48px}nav a:not(:last-child){display:none}.hero{grid-template-columns:1fr}.crystal{display:none}li{grid-template-columns:34px 1fr;gap:10px 14px}.st{grid-column:2;justify-self:start}.ev{grid-column:2;justify-self:start}.ev.none{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body><main>
+<header><a class="b" href="/"><img src="/img/icon-64.png" alt="">Quantum Flare</a><nav><a href="/#scan">Scan</a><a href="/proof.json">proof.json</a><a href="/">← Back</a></nav></header>
+<section class="hero"><div><p class="k"><i></i>Checked live · ${esc(when)} UTC</p><h1>Every claim,<br><em>in the light.</em></h1>
+<p class="sub">Each line below is checked against the chain, the npm registry or the running server when you open this page. If a check fails, it says so.</p>
+<div class="score"><b>${v.live}/${v.total}</b><span>claims live now</span></div><div class="bar"><i></i></div></div><div class="crystal" aria-hidden="true"></div></section>
+<div class="line"></div>
+<ol>${rows}</ol>
+<div class="foot"><span>Rechecked every 2 minutes · raw data at <a href="/proof.json">/proof.json</a></span><span>$QFLARE is a meme token. No promise of price or return.</span></div>
+</main></body></html>`;
   }
   const llms = () => `# Quantum Flare
 > A quantum meme on Robinhood Chain ($QFLARE) with a working tool: a scanner that tells you if a wallet's public key is already on chain, the keys a future quantum computer could crack first.

@@ -20,7 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/img/logo.jpg">
-<link rel="stylesheet" href="/css/site.css?v=12">
+<link rel="stylesheet" href="/css/site.css?v=13">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Quantum Flare","url":"https://quantumflare.fun/","description":"Checks if a wallet has already revealed its public key on chain: Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin."},{"@type":"SoftwareApplication","name":"quantumflare","applicationCategory":"SecurityApplication","operatingSystem":"Any (Node.js 18+)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://www.npmjs.com/package/quantumflare","codeRepository":"https://github.com/quantumflarefun/quantumflare","license":"https://opensource.org/licenses/MIT"}]}</script>
 </head>
 <body>
 <div class="rail" aria-hidden="true"><i id="railFill"></i><span id="railNm">380 nm</span></div>
@@ -82,10 +83,10 @@
     <div>
       <p class="label rv"><i></i><em class="lam">λ 532 nm</em><span>Scan</span></p>
       <h2 class="rv split">Put your wallet <em>in the light.</em></h2>
-      <p class="body rv">Paste an EVM or Bitcoin address. We read Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin and tell you if its public key is already out. Read-only: nothing is signed, nothing is stored.</p>
+      <p class="body rv">Paste an EVM address, an ENS name or a Bitcoin address. We read Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin and tell you if its public key is already out. Read-only: nothing is signed, nothing is stored.</p>
       <form class="scanbox rv" id="scanForm" autocomplete="off">
-        <div class="slab"><input id="addr" spellcheck="false" placeholder="0x…  or  bc1…" aria-label="Wallet address"><button class="btn prism" type="submit"><span>Scan</span></button></div>
-        <div class="try">Try <button type="button" data-try="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">vitalik.eth</button><button type="button" data-try="0x000000000000000000000000000000000000dEaD">0x…dEaD</button></div>
+        <div class="slab"><input id="addr" spellcheck="false" placeholder="0x…,  name.eth  or  bc1…" aria-label="Wallet address or ENS name"><button class="btn prism" type="submit"><span>Scan</span></button></div>
+        <div class="try">Try <button type="button" data-try="vitalik.eth">vitalik.eth</button><button type="button" data-try="0x000000000000000000000000000000000000dEaD">0x…dEaD</button></div>
       </form>
       <div class="result" id="result" hidden></div>
       <div class="cli rv"><span class="cli-k">Also in your terminal</span><div class="cli-row"><code><i>$</i> npx quantumflare <b>0x…</b></code><button type="button" class="cli-copy" data-copy="npx quantumflare ">Copy</button></div><div class="cli-links"><a href="https://www.npmjs.com/package/quantumflare" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0v16h16V0H0zm13 13h-2.5V5.5H8V13H3V3h10v10z"/></svg>npm</a><a href="https://github.com/quantumflarefun/quantumflare" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><span>Open source · MIT · zero dependencies</span></div></div>
@@ -138,6 +139,6 @@
 </footer>
 <script src="/js/vendor/lenis.min.js"></script>
 <script src="/js/scene.js?v=4"></script>
-<script src="/js/app.js?v=11"></script>
+<script src="/js/app.js?v=12"></script>
 </body>
 </html>

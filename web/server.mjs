@@ -12,15 +12,16 @@ import { createProof } from "./proof.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(DIR, "public");
 const PORT = +process.env.PORT || 5660;
 const EVM = [
-  { name: "Robinhood Chain", rpc: process.env.RPC_ROBINHOOD || "https://rpc.mainnet.chain.robinhood.com" },
-  { name: "Ethereum", rpc: process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com" },
-  { name: "Base", rpc: process.env.RPC_BASE || "https://mainnet.base.org" },
-  { name: "Arbitrum", rpc: process.env.RPC_ARBITRUM || "https://arb1.arbitrum.io/rpc" },
+  { name: "Robinhood Chain", sym: "ETH", rpc: process.env.RPC_ROBINHOOD || "https://rpc.mainnet.chain.robinhood.com" },
+  { name: "Ethereum", sym: "ETH", rpc: process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com" },
+  { name: "Base", sym: "ETH", rpc: process.env.RPC_BASE || "https://mainnet.base.org" },
+  { name: "Arbitrum", sym: "ETH", rpc: process.env.RPC_ARBITRUM || "https://arb1.arbitrum.io/rpc" },
 ];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 const HEADERS = {
@@ -38,9 +39,25 @@ setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.so
 
 // --- exposure check, cached 5 minutes
 const cache = new Map();
-async function rpc(url, method, params) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(8000) });
+async function rpcOnce(url, method, params) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(7000) });
+  if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
   const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+async function rpc(url, method, params) {
+  try { return await rpcOnce(url, method, params); }
+  catch (e) { await new Promise((ok) => setTimeout(ok, 600 + Math.random() * 600)); return rpcOnce(url, method, params); }
+}
+// ENS names resolve on Ethereum mainnet, cached 10 minutes
+const ensProvider = new ethers.JsonRpcProvider(process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com", 1, { staticNetwork: true });
+const ensCache = new Map();
+async function resolveEns(name) {
+  const k = name.toLowerCase(), hit = ensCache.get(k);
+  if (hit && Date.now() - hit.at < 600_000) return hit.v;
+  const v = await Promise.race([ensProvider.resolveName(k), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 9000))])
+    .catch((e) => (e?.code === "CALL_EXCEPTION" || /revert/i.test(e?.message || "") ? null : undefined)); // a revert means: no resolver for this name
+  if (v !== undefined) { ensCache.set(k, { at: Date.now(), v }); if (ensCache.size > 2000) ensCache.delete(ensCache.keys().next().value); }
+  return v;
 }
 async function exposure(addr) {
   const key = addr.toLowerCase(), hit = cache.get(key);
@@ -49,10 +66,10 @@ async function exposure(addr) {
   if (/^0x[0-9a-fA-F]{40}$/.test(addr)) {
     const chains = await Promise.all(EVM.map(async (c) => {
       try {
-        const [nc, code] = await Promise.all([rpc(c.rpc, "eth_getTransactionCount", [addr, "latest"]), rpc(c.rpc, "eth_getCode", [addr, "latest"])]);
+        const [nc, code, bal] = await Promise.all([rpc(c.rpc, "eth_getTransactionCount", [addr, "latest"]), rpc(c.rpc, "eth_getCode", [addr, "latest"]), rpc(c.rpc, "eth_getBalance", [addr, "latest"]).catch(() => null)]);
         const n = parseInt(nc, 16), delegated = /^0xef0100/i.test(code || ""), contract = !!code && code !== "0x" && !delegated;
         // a contract has no private key, so its nonce (contracts it created) reveals nothing
-        return { name: c.name, nonce: contract ? 0 : n, contract, exposed: !contract && n > 0 };
+        return { name: c.name, nonce: contract ? 0 : n, contract, exposed: !contract && n > 0, balance: bal == null ? null : Number(ethers.formatEther(BigInt(bal))), sym: c.sym };
       }
       catch { return { name: c.name, error: true }; }
     }));
@@ -65,7 +82,8 @@ async function exposure(addr) {
       const r = await fetch("https://mempool.space/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error("http " + r.status);
       const j = await r.json(), spent = (j.chain_stats?.spent_txo_count || 0) + (j.mempool_stats?.spent_txo_count || 0);
-      row = { name: "Bitcoin", spent, exposed: spent > 0 || /^bc1p/i.test(addr) };
+      const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0) + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
+      row = { name: "Bitcoin", spent, exposed: spent > 0 || /^bc1p/i.test(addr), balance: sats / 1e8, sym: "BTC" };
     } catch { row = { name: "Bitcoin", error: true }; }
     v = { kind: "btc", chains: [row], exposed: !!row.exposed };
   }
@@ -147,6 +165,32 @@ async function api(req, res, url, ip) {
 }
 const sendFile = (res, f, extra = {}) => fs.readFile(f, (e, d) => { if (e) { res.writeHead(404, HEADERS); return res.end("Not found"); } res.writeHead(200, { ...HEADERS, "content-type": TYPES[path.extname(f)] || "text/plain", "cache-control": "no-cache", ...extra }); res.end(d); });
 
+const TEXT = new Set([".html", ".css", ".js", ".json", ".svg", ".txt", ".xml", ".webmanifest"]);
+const memo = new Map();
+function loadStatic(file) {
+  const st = fs.statSync(file), hit = memo.get(file);
+  if (hit && hit.mtime === st.mtimeMs) return hit;
+  const raw = fs.readFileSync(file), ext = path.extname(file).toLowerCase(), text = TEXT.has(ext) && raw.length > 512;
+  const v = { mtime: st.mtimeMs, ext, raw, etag: '"' + crypto.createHash("sha1").update(raw).digest("base64url").slice(0, 20) + '"',
+    br: text ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) : null, gz: text ? zlib.gzipSync(raw, { level: 9 }) : null };
+  memo.set(file, v); return v;
+}
+function serveStatic(req, res, file, url, accept) {
+  let v; try { v = loadStatic(file); } catch {
+    res.writeHead(404, { ...HEADERS, "content-type": TYPES[".html"], "cache-control": "no-cache" });
+    try { return res.end(loadStatic(path.join(PUB, "404.html")).raw); } catch { return res.end("Not found"); }
+  }
+  const versioned = url.searchParams.has("v") || file.includes(path.sep + "vendor" + path.sep);
+  const cache = v.ext === ".html" ? "no-cache" : versioned ? "public, max-age=31536000, immutable" : [".css", ".js"].includes(v.ext) ? "no-cache" : "public, max-age=604800";
+  const h = { ...HEADERS, "content-type": TYPES[v.ext] || "application/octet-stream", "cache-control": cache, etag: v.etag, vary: "Accept-Encoding" };
+  if (req.headers["if-none-match"] === v.etag) { res.writeHead(304, h); return res.end(); }
+  let body = v.raw;
+  if (v.br && /\bbr\b/.test(accept)) { body = v.br; h["content-encoding"] = "br"; }
+  else if (v.gz && /\bgzip\b/.test(accept)) { body = v.gz; h["content-encoding"] = "gzip"; }
+  h["content-length"] = body.length;
+  res.writeHead(200, h); res.end(req.method === "HEAD" ? undefined : body);
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").toString().split(",")[0].trim();
@@ -163,25 +207,29 @@ http.createServer(async (req, res) => {
     catch (e) { if (!e.status) console.error(e); return json(res, e.status || 500, { error: e.status ? e.message : "Server error." }); }
     if (req.method !== "GET") return json(res, 405, { error: "GET only" });
     if (url.pathname === "/api/exposure") {
-      const a = (url.searchParams.get("address") || "").trim();
+      let a = (url.searchParams.get("address") || "").trim(), ens = null;
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i.test(a) && a.length <= 100) {
+        const r = await resolveEns(a);
+        if (r === undefined) return json(res, 502, { error: "Could not reach ENS. Try again." });
+        if (!r) return json(res, 404, { error: "That ENS name has no address." });
+        ens = a.toLowerCase(); a = r;
+      }
       const ok = /^0x[0-9a-fA-F]{40}$/.test(a) || /^(bc1[02-9ac-hj-np-z]{39,59}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/i.test(a);
-      if (!ok) return json(res, 400, { error: "Not an EVM or Bitcoin address" });
+      if (!ok) return json(res, 400, { error: "Not an EVM address, ENS name or Bitcoin address" });
       const v = await exposure(a);
       if (v.chains.some((c) => !c.error)) { scans++; if (v.exposed && (v.kind === "evm" || v.kind === "btc")) exposedScans++; scansDirty = true; }
-      return json(res, 200, { address: a, ...v });
+      return json(res, 200, { address: a, ens, ...v });
     }
     if (url.pathname === "/api/stats") return json(res, 200, { scans, exposed: exposedScans, token: await token.publicView().catch(() => ({ live: false })) });
     if (url.pathname === "/api/health") return json(res, 200, { ok: true });
     return json(res, 404, { error: "Not found" });
   }
-  let p = decodeURIComponent(url.pathname);
+  let p; try { p = decodeURIComponent(url.pathname); } catch { res.writeHead(400, HEADERS); return res.end("Bad request"); }
   if (p.endsWith("/")) p += "index.html";
   const file = path.join(PUB, path.normalize(p).replace(/^(\.\.[/\\])+/, ""));
   if (!file.startsWith(PUB)) { res.writeHead(403, HEADERS); return res.end("Forbidden"); }
-  fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) { res.writeHead(404, { ...HEADERS, "content-type": TYPES[".html"], "cache-control": "no-cache" }); return fs.createReadStream(path.join(PUB, "404.html")).on("error", () => res.end("Not found")).pipe(res); }
-    const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { ...HEADERS, "content-type": TYPES[ext] || "application/octet-stream", "cache-control": [".html", ".css", ".js"].includes(ext) ? "no-cache" : "public, max-age=86400" });
-    fs.createReadStream(file).pipe(res);
-  });
+  const accept = String(req.headers["accept-encoding"] || "");
+  return serveStatic(req, res, file, url, accept);
 }).listen(PORT, process.env.HOST || "0.0.0.0", () => console.log(`Quantum Flare on http://${process.env.HOST || "localhost"}:${PORT}`));
+// a failed request must never take the whole site down
+process.on("unhandledRejection", (e) => console.error("unhandled:", e?.message || e));

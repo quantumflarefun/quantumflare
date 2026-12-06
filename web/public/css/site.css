@@ -259,3 +259,8 @@ html.cur-on .cur-dot,html.cur-on .cur-ring{opacity:1}
 .cli-links a{display:inline-flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;opacity:.85;transition:opacity .3s}.cli-links a:hover{opacity:1}.cli-links svg{width:13px;height:13px;fill:currentColor}
 .cli-links span{color:var(--dim)}
 .counter.none{visibility:hidden}
+
+/* result pass 2026-12-06 */
+.result .who{margin:0 0 14px;font:500 12px var(--mono);letter-spacing:.04em;color:var(--dim)}.result .who b{font-weight:500;color:var(--ink)}
+.chain i{display:block;margin-top:6px;font:500 12px var(--mono);font-style:normal;color:var(--ink);opacity:.9}
+.chain.off span{color:var(--dim)}
