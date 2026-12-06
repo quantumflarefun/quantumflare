@@ -18,10 +18,10 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(DIR, "public");
 const PORT = +process.env.PORT || 5660;
 const EVM = [
-  { name: "Robinhood Chain", sym: "ETH", rpc: process.env.RPC_ROBINHOOD || "https://rpc.mainnet.chain.robinhood.com" },
-  { name: "Ethereum", sym: "ETH", rpc: process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com" },
-  { name: "Base", sym: "ETH", rpc: process.env.RPC_BASE || "https://mainnet.base.org" },
-  { name: "Arbitrum", sym: "ETH", rpc: process.env.RPC_ARBITRUM || "https://arb1.arbitrum.io/rpc" },
+  { name: "Robinhood Chain", sym: "ETH", rpc: process.env.RPC_ROBINHOOD || "https://rpc.mainnet.chain.robinhood.com", alt: "https://robinhood-rpc.publicnode.com" },
+  { name: "Ethereum", sym: "ETH", rpc: process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com", alt: "https://eth.drpc.org" },
+  { name: "Base", sym: "ETH", rpc: process.env.RPC_BASE || "https://mainnet.base.org", alt: "https://base-rpc.publicnode.com" },
+  { name: "Arbitrum", sym: "ETH", rpc: process.env.RPC_ARBITRUM || "https://arb1.arbitrum.io/rpc", alt: "https://arbitrum-one-rpc.publicnode.com" },
 ];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
 const HEADERS = {
@@ -34,7 +34,8 @@ const json = (res, code, body) => { res.writeHead(code, { ...HEADERS, "content-t
 
 // --- small per-IP rate limit for the API (30 requests / minute)
 const hits = new Map();
-const limited = (ip) => { const now = Date.now(), h = (hits.get(ip) || []).filter((t) => now - t < 60_000); h.push(now); hits.set(ip, h); return h.length > 30; };
+// per-IP, per-bucket: many phone users share one carrier IP, so the cheap endpoints get a wide limit and only fresh scans a tighter one
+const limited = (ip, bucket = "api", max = 240) => { const k = bucket + "|" + ip, now = Date.now(), h = (hits.get(k) || []).filter((t) => now - t < 60_000); h.push(now); hits.set(k, h); return h.length > max; };
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some((t) => now - t < 60_000)) hits.delete(k); }, 60_000).unref();
 
 // --- exposure check, cached 5 minutes
@@ -44,29 +45,37 @@ async function rpcOnce(url, method, params) {
   if (r.status === 429 || r.status >= 500) throw new Error("http " + r.status);
   const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
 }
-async function rpc(url, method, params) {
+async function rpc(url, method, params, alt) {
   try { return await rpcOnce(url, method, params); }
-  catch (e) { await new Promise((ok) => setTimeout(ok, 600 + Math.random() * 600)); return rpcOnce(url, method, params); }
+  catch (e) {
+    if (alt) { try { return await rpcOnce(alt, method, params); } catch {} }
+    await new Promise((ok) => setTimeout(ok, 500 + Math.random() * 500));
+    return rpcOnce(alt || url, method, params);
+  }
 }
 // ENS names resolve on Ethereum mainnet, cached 10 minutes
-const ensProvider = new ethers.JsonRpcProvider(process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com", 1, { staticNetwork: true });
+const ensProviders = [process.env.RPC_ETHEREUM || "https://ethereum-rpc.publicnode.com", "https://eth.drpc.org"].map((u) => new ethers.JsonRpcProvider(u, 1, { staticNetwork: true }));
 const ensCache = new Map();
 async function resolveEns(name) {
   const k = name.toLowerCase(), hit = ensCache.get(k);
   if (hit && Date.now() - hit.at < 600_000) return hit.v;
-  const v = await Promise.race([ensProvider.resolveName(k), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 9000))])
-    .catch((e) => (e?.code === "CALL_EXCEPTION" || /revert/i.test(e?.message || "") ? null : undefined)); // a revert means: no resolver for this name
+  let v;
+  for (const p of ensProviders) {
+    v = await Promise.race([p.resolveName(k), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 7000))])
+      .catch((e) => (e?.code === "CALL_EXCEPTION" || /revert/i.test(e?.message || "") ? null : undefined)); // a revert means: no resolver for this name
+    if (v !== undefined) break;
+  }
   if (v !== undefined) { ensCache.set(k, { at: Date.now(), v }); if (ensCache.size > 2000) ensCache.delete(ensCache.keys().next().value); }
   return v;
 }
 async function exposure(addr) {
   const key = addr.toLowerCase(), hit = cache.get(key);
-  if (hit && Date.now() - hit.at < 300_000) return hit.v;
+  if (hit && Date.now() - hit.at < (hit.v.chains.some((c) => c.error) ? 20_000 : 300_000)) return hit.v;
   let v;
   if (/^0x[0-9a-fA-F]{40}$/.test(addr)) {
     const chains = await Promise.all(EVM.map(async (c) => {
       try {
-        const [nc, code, bal] = await Promise.all([rpc(c.rpc, "eth_getTransactionCount", [addr, "latest"]), rpc(c.rpc, "eth_getCode", [addr, "latest"]), rpc(c.rpc, "eth_getBalance", [addr, "latest"]).catch(() => null)]);
+        const [nc, code, bal] = await Promise.all([rpc(c.rpc, "eth_getTransactionCount", [addr, "latest"], c.alt), rpc(c.rpc, "eth_getCode", [addr, "latest"], c.alt), rpc(c.rpc, "eth_getBalance", [addr, "latest"], c.alt).catch(() => null)]);
         const n = parseInt(nc, 16), delegated = /^0xef0100/i.test(code || ""), contract = !!code && code !== "0x" && !delegated;
         // a contract has no private key, so its nonce (contracts it created) reveals nothing
         return { name: c.name, nonce: contract ? 0 : n, contract, exposed: !contract && n > 0, balance: bal == null ? null : Number(ethers.formatEther(BigInt(bal))), sym: c.sym };
@@ -79,7 +88,8 @@ async function exposure(addr) {
   } else {
     let row;
     try {
-      const r = await fetch("https://mempool.space/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(8000) });
+      let r = await fetch("https://mempool.space/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) }).catch(() => null);
+      if (!r || !r.ok) r = await fetch("https://blockstream.info/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) });
       if (!r.ok) throw new Error("http " + r.status);
       const j = await r.json(), spent = (j.chain_stats?.spent_txo_count || 0) + (j.mempool_stats?.spent_txo_count || 0);
       const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0) + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
@@ -102,7 +112,7 @@ const SCANS_FILE = path.join(DATA, "scans.json");
 const scanSaved = (() => { try { return JSON.parse(fs.readFileSync(SCANS_FILE, "utf8")); } catch { return {}; } })();
 let scans = scanSaved.n || 0, exposedScans = scanSaved.x || 0, scansDirty = false;
 setInterval(() => { if (!scansDirty) return; scansDirty = false; const t = SCANS_FILE + ".tmp"; fs.writeFileSync(t, JSON.stringify({ n: scans, x: exposedScans })); fs.renameSync(t, SCANS_FILE); }, 10_000).unref();
-const proof = createProof({ token, scans: () => scans, rpc: (m, p) => rpc(EVM[0].rpc, m, p) });
+const proof = createProof({ token, scans: () => scans, rpc: (m, p) => rpc(EVM[0].rpc, m, p, EVM[0].alt) });
 const OWNER_HTML = path.join(DIR, "owner", "panel.html"), WALLET_JS = path.join(DIR, "owner", "wallet.js");
 const fail = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const COOKIE = "qf_s", nonces = new Map();
@@ -216,6 +226,8 @@ http.createServer(async (req, res) => {
       }
       const ok = /^0x[0-9a-fA-F]{40}$/.test(a) || /^(bc1[02-9ac-hj-np-z]{39,59}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/i.test(a);
       if (!ok) return json(res, 400, { error: "Not an EVM address, ENS name or Bitcoin address" });
+      const fresh = !cache.has(a.toLowerCase()) || Date.now() - cache.get(a.toLowerCase()).at >= 20_000;
+      if (fresh && limited(ip, "scan", 40)) return json(res, 429, { error: "Too many scans from your network. Try again in a minute." });
       const v = await exposure(a);
       if (v.chains.some((c) => !c.error)) { scans++; if (v.exposed && (v.kind === "evm" || v.kind === "btc")) exposedScans++; scansDirty = true; }
       return json(res, 200, { address: a, ens, ...v });
