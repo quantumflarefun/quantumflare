@@ -1,5 +1,7 @@
 # Quantum Flare
 
+[![test](https://github.com/quantumflarefun/quantumflare/actions/workflows/test.yml/badge.svg)](https://github.com/quantumflarefun/quantumflare/actions/workflows/test.yml) [![npm](https://img.shields.io/npm/v/quantumflare)](https://www.npmjs.com/package/quantumflare) [![license](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+
 **Is your wallet in the light?** Quantum Flare checks whether an address has already revealed its public key on chain, the key a future quantum computer would need.
 
 - Site: https://quantumflare.fun

@@ -2,7 +2,7 @@
 // A claim shows LIVE only when its evidence answers right now.
 const SITE = "https://quantumflare.fun", EXP = "https://robinhoodchain.blockscout.com";
 
-export function createProof({ token, scans, rpc, build }) {
+export function createProof({ token, scans, rpc, build: stamp }) {
   let cache = null;
   async function build() {
     const c = token.config();
@@ -19,7 +19,7 @@ export function createProof({ token, scans, rpc, build }) {
       { claim: "Scanned addresses are not stored", status: "live", evidence: "lookups are cached 5 minutes in memory only; the server keeps a scan count, not addresses", link: null },
       { claim: "$QFLARE contract address", status: tok?.live ? "live" : "at launch", evidence: tok?.live ? `CA ${tok.ca}, a Pons launch on Robinhood Chain` : "not launched; the CA is posted only on this site", link: tok?.live ? tok.explorer : null },
       { claim: "Flare burns: creator fees buy $QFLARE back and send it to 0x…dEaD", status: tok?.live ? "live" : "at launch", evidence: tok?.live ? `burned ${Number(tok.burned || 0).toLocaleString("en-US")} (${(tok.burnedPct || 0).toFixed(2)}%), ${tok.totals?.buybacks || 0} buybacks; each burn is checked on chain before it is listed` : "starts after launch", link: tok?.live ? tok.explorer : null },
-      { claim: "The live server runs the public GitHub code", status: build?.commit && ghHead && build.commit === ghHead ? "live" : "pending", evidence: build?.commit ? (ghHead ? (build.commit === ghHead ? `running commit ${build.commit.slice(0, 7)}, the same as GitHub main (deployed ${String(build.builtAt || "").slice(0, 16).replace("T", " ")} UTC)` : `running commit ${build.commit.slice(0, 7)}; GitHub main is ${ghHead.slice(0, 7)}`) : `running commit ${build.commit.slice(0, 7)}; GitHub did not answer`) : "no build stamp on this server", link: build?.commit ? `https://github.com/quantumflarefun/quantumflare/commit/${build.commit}` : null },
+      { claim: "The live server runs the public GitHub code", status: stamp?.commit && ghHead && stamp.commit === ghHead ? "live" : "pending", evidence: stamp?.commit ? (ghHead ? (stamp.commit === ghHead ? `running commit ${stamp.commit.slice(0, 7)}, the same as GitHub main (deployed ${String(stamp.builtAt || "").slice(0, 16).replace("T", " ")} UTC)` : `running commit ${stamp.commit.slice(0, 7)}; GitHub main is ${ghHead.slice(0, 7)}`) : `running commit ${stamp.commit.slice(0, 7)}; GitHub did not answer`) : "no build stamp on this server", link: stamp?.commit ? `https://github.com/quantumflarefun/quantumflare/commit/${stamp.commit}` : null },
       { claim: "Open source on GitHub (MIT)", status: "live", evidence: "site, scanner and CLI: https://github.com/quantumflarefun/quantumflare", link: "https://github.com/quantumflarefun/quantumflare" },
       { claim: "CLI on npm: npx quantumflare <address>", status: npmv && !/stage/.test(npmv) ? "live" : "pending", evidence: npmv && !/stage/.test(npmv) ? `quantumflare@${npmv} on the npm registry, zero dependencies` : npmv ? "published, in npm automatic review" : "not on the npm registry yet", link: "https://www.npmjs.com/package/quantumflare" },
       { claim: "The owner panel never holds a key", status: "live", evidence: "every transaction is built by the server and signed in the owner's own wallet", link: null },
