@@ -151,7 +151,8 @@ function panelOwner(wallet, keyOk) {
 }
 const tokenOf = (req) => (new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})`).exec(req.headers.cookie || "") || [])[1];
 const who = (req) => { const t = tokenOf(req), x = t && sessions.get(sha(t)); return x && x.exp > Date.now() ? x.w : null; };
-const body = (req) => new Promise((ok, no) => { let d = ""; req.on("data", (c) => { d += c; if (d.length > 16384) { no(fail("Request too large.", 413)); req.destroy(); } }); req.on("end", () => { try { ok(d ? JSON.parse(d) : {}); } catch { no(fail("Bad JSON.")); } }); req.on("error", no); });
+// reads a JSON body up to 16 KB; a bigger one is drained (not buffered) and answered with 413
+const body = (req) => new Promise((ok, no) => { let d = "", big = false; req.on("data", (c) => { if (big) return; d += c; if (d.length > 16384) { big = true; d = ""; no(fail("Request too large.", 413)); } }); req.on("end", () => { if (big) return; try { ok(d ? JSON.parse(d) : {}); } catch { no(fail("Bad JSON.")); } }); req.on("error", no); });
 const PANEL_CSP = HEADERS["content-security-policy"].replace("connect-src 'self'", "connect-src 'self' https://rpc.mainnet.chain.robinhood.com");
 async function api(req, res, url, ip) {
   const k = `${req.method} ${url.pathname}`;

@@ -5,8 +5,9 @@ const SITE = "https://quantumflare.fun", EXP = "https://robinhoodchain.blockscou
 export function createProof({ token, scans, rpc }) {
   let cache = null;
   async function build() {
-    if (cache && Date.now() - cache.at < 120_000) return cache.v;
     const c = token.config();
+    // a new CA must show up at once, not after the cache runs out
+    if (cache && cache.ca === (c.ca || null) && Date.now() - cache.at < 120_000) return cache.v;
     const [block, tok, npmv] = await Promise.all([
       rpc("eth_blockNumber", []).then((h) => parseInt(h, 16)).catch(() => null),
       c.ca ? token.publicView().catch(() => null) : null,
@@ -22,7 +23,7 @@ export function createProof({ token, scans, rpc }) {
       { claim: "The owner panel never holds a key", status: "live", evidence: "every transaction is built by the server and signed in the owner's own wallet", link: null },
     ];
     const v = { site: SITE, checkedAt: new Date().toISOString(), live: claims.filter((x) => x.status === "live").length, total: claims.length, claims, token: tok?.live ? tok.ca : null, explorer: EXP };
-    cache = { at: Date.now(), v }; return v;
+    cache = { at: Date.now(), ca: c.ca || null, v }; return v;
   }
   const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   async function html() {
