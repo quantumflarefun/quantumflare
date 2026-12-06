@@ -2,5 +2,10 @@
   "name": "quantumflare-site",
   "private": true,
   "type": "module",
-  "dependencies": { "ethers": "6.17.0" }
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  }
 }
