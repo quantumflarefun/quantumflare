@@ -2,22 +2,24 @@
 // A claim shows LIVE only when its evidence answers right now.
 const SITE = "https://quantumflare.fun", EXP = "https://robinhoodchain.blockscout.com";
 
-export function createProof({ token, scans, rpc }) {
+export function createProof({ token, scans, rpc, build }) {
   let cache = null;
   async function build() {
     const c = token.config();
     // a new CA must show up at once, not after the cache runs out
     if (cache && cache.ca === (c.ca || null) && Date.now() - cache.at < 120_000) return cache.v;
-    const [block, tok, npmv] = await Promise.all([
+    const [block, tok, npmv, ghHead] = await Promise.all([
       rpc("eth_blockNumber", []).then((h) => parseInt(h, 16)).catch(() => null),
       c.ca ? token.publicView().catch(() => null) : null,
       fetch("https://registry.npmjs.org/quantumflare/latest", { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.version || null).catch(() => null),
+      fetch("https://api.github.com/repos/quantumflarefun/quantumflare/commits/main", { headers: { accept: "application/vnd.github+json", "user-agent": "quantumflare-proof" }, signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.sha || null).catch(() => null),
     ]);
     const claims = [
       { claim: "Exposure scanner reads Robinhood Chain, Ethereum, Base, Arbitrum and Bitcoin", status: block ? "live" : "pending", evidence: block ? `Robinhood Chain answered at block ${block.toLocaleString("en-US")}; ${scans().toLocaleString("en-US")} scans served` : "Robinhood Chain RPC did not answer", link: "/api/exposure?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
       { claim: "Scanned addresses are not stored", status: "live", evidence: "lookups are cached 5 minutes in memory only; the server keeps a scan count, not addresses", link: null },
       { claim: "$QFLARE contract address", status: tok?.live ? "live" : "at launch", evidence: tok?.live ? `CA ${tok.ca}, a Pons launch on Robinhood Chain` : "not launched; the CA is posted only on this site", link: tok?.live ? tok.explorer : null },
       { claim: "Flare burns: creator fees buy $QFLARE back and send it to 0x…dEaD", status: tok?.live ? "live" : "at launch", evidence: tok?.live ? `burned ${Number(tok.burned || 0).toLocaleString("en-US")} (${(tok.burnedPct || 0).toFixed(2)}%), ${tok.totals?.buybacks || 0} buybacks; each burn is checked on chain before it is listed` : "starts after launch", link: tok?.live ? tok.explorer : null },
+      { claim: "The live server runs the public GitHub code", status: build?.commit && ghHead && build.commit === ghHead ? "live" : "pending", evidence: build?.commit ? (ghHead ? (build.commit === ghHead ? `running commit ${build.commit.slice(0, 7)}, the same as GitHub main (deployed ${String(build.builtAt || "").slice(0, 16).replace("T", " ")} UTC)` : `running commit ${build.commit.slice(0, 7)}; GitHub main is ${ghHead.slice(0, 7)}`) : `running commit ${build.commit.slice(0, 7)}; GitHub did not answer`) : "no build stamp on this server", link: build?.commit ? `https://github.com/quantumflarefun/quantumflare/commit/${build.commit}` : null },
       { claim: "Open source on GitHub (MIT)", status: "live", evidence: "site, scanner and CLI: https://github.com/quantumflarefun/quantumflare", link: "https://github.com/quantumflarefun/quantumflare" },
       { claim: "CLI on npm: npx quantumflare <address>", status: npmv && !/stage/.test(npmv) ? "live" : "pending", evidence: npmv && !/stage/.test(npmv) ? `quantumflare@${npmv} on the npm registry, zero dependencies` : npmv ? "published, in npm automatic review" : "not on the npm registry yet", link: "https://www.npmjs.com/package/quantumflare" },
       { claim: "The owner panel never holds a key", status: "live", evidence: "every transaction is built by the server and signed in the owner's own wallet", link: null },
@@ -69,7 +71,7 @@ li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;backg
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head>
 <body><main>
-<header><a class="b" href="/"><img src="/img/icon-64.png" alt="">Quantum Flare</a><nav><a href="/#scan">Scan</a><a href="/proof.json">proof.json</a><a href="/">← Back</a></nav></header>
+<header><a class="b" href="/"><img src="/img/icon-64.png" alt="">Quantum Flare</a><nav><a href="https://x.com/quantumflarefun" target="_blank" rel="noopener">X</a><a href="/#scan">Scan</a><a href="/proof.json">proof.json</a><a href="/">← Back</a></nav></header>
 <section class="hero"><div><p class="k"><i></i>Checked live · ${esc(when)} UTC</p><h1>Every claim,<br><em>in the light.</em></h1>
 <p class="sub">Each line below is checked against the chain, the npm registry or the running server when you open this page. If a check fails, it says so.</p>
 <div class="score"><b>${v.live}/${v.total}</b><span>claims live now</span></div><div class="bar"><i></i></div></div><div class="crystal" aria-hidden="true"></div></section>
@@ -86,6 +88,7 @@ li::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;backg
 - [Proof as JSON](${SITE}/proof.json)
 - [Exposure API](${SITE}/api/exposure?address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045)
 - [Token and burns API](${SITE}/api/token)
+- [Official X: @quantumflarefun](https://x.com/quantumflarefun)
 - [Source on GitHub](https://github.com/quantumflarefun/quantumflare)
 - [CLI on npm: npx quantumflare <address>](https://www.npmjs.com/package/quantumflare)
 

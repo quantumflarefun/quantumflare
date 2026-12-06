@@ -10,7 +10,7 @@
   "bin": { "quantumflare": "bin/quantumflare.js" },
   "main": "src/scan.js",
   "files": ["bin", "src", "README.md", "LICENSE"],
-  "scripts": { "test": "node --test test/" },
+  "scripts": { "test": "node --test test/*.test.js" },
   "engines": { "node": ">=18" },
   "keywords": ["quantum", "post-quantum", "bitcoin", "ethereum", "robinhood-chain", "wallet", "security", "public-key", "scanner", "cli"]
 }

@@ -4,8 +4,24 @@
 
 - Site: https://quantumflare.fun
 - CLI: `npx quantumflare <address>` ([npm](https://www.npmjs.com/package/quantumflare))
+- X: [@quantumflarefun](https://x.com/quantumflarefun)
 
 About 6.9 million BTC sit at addresses whose public keys are already public (Project Eleven estimate). Quantum Flare is a meme on Robinhood Chain about that risk, with a scanner that works today.
+
+## Status
+
+Every line can be checked right now. The same checks run live on [quantumflare.fun/proof](https://quantumflare.fun/proof) ([JSON](https://quantumflare.fun/proof.json)).
+
+| What | Status | Check it |
+|---|---|---|
+| Exposure scanner: Robinhood Chain, Ethereum, Base, Arbitrum, Bitcoin, ENS names | Live | [`/api/exposure?address=vitalik.eth`](https://quantumflare.fun/api/exposure?address=vitalik.eth) |
+| CLI on npm, zero dependencies | Live | `npx quantumflare <address>` · [npm](https://www.npmjs.com/package/quantumflare) |
+| Live server runs this repository | Live | [`/api/health`](https://quantumflare.fun/api/health) shows the deployed commit |
+| Tests (CLI + server, no network) | Live | [Actions](https://github.com/quantumflarefun/quantumflare/actions) |
+| Scanned addresses are not stored | Live | [`web/server.mjs`](web/server.mjs): in-memory 5-minute cache, only a count on disk |
+| Owner panel never holds a key | Live | [`web/owner/`](web/owner): unsigned transactions only, signed in the owner's own wallet |
+| $QFLARE contract address | At launch | posted only on the site, then shown on /proof |
+| Flare burns (creator fees buy back and burn) | At launch | each burn is checked on chain before it is listed on /proof |
 
 ## What is here
 
@@ -38,7 +54,8 @@ A meme token on Robinhood Chain (launches on Pons). No promise of price or retur
 ## Tests
 
 ```
-cd cli && npm test
+cd cli && npm test               # scanner logic against a fake node
+cd web && npm ci && npm test    # server, API, panel sign-in, headers (no network)
 ```
 
 MIT licensed.

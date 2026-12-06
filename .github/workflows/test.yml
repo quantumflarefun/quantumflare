@@ -1,0 +1,27 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: CLI tests (cli/)
+        run: npm test
+        working-directory: cli
+      - name: Install site dependencies (web/)
+        run: npm ci
+        working-directory: web
+      - name: Server tests (web/)
+        run: npm test
+        working-directory: web
+      - name: Dependency audit (web/)
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: web

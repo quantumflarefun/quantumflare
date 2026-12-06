@@ -242,7 +242,7 @@
   function shareLink(hot, kind) {
     if (kind === "burn" || kind === "contract") return "";
     var txt = hot ? "My wallet is already in the light. Its public key is on chain, waiting for a quantum machine.\n\nCheck yours before the flare:" : "My wallet is still in the dark. Its key is hidden from a quantum machine, for now.\n\nCheck yours before the flare:";
-    var u = "https://x.com/intent/post?text=" + encodeURIComponent(txt) + "&url=" + encodeURIComponent("https://quantumflare.fun");
+    var u = "https://x.com/intent/post?text=" + encodeURIComponent(txt) + "&url=" + encodeURIComponent("https://quantumflare.fun") + "&via=quantumflarefun";
     return '<a class="share" href="' + u + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg>Share your result</a>';
   }
 

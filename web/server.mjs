@@ -16,6 +16,10 @@ import zlib from "node:zlib";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(DIR, "public");
+// BUILD.json is written at deploy time: { commit, builtAt } of the public GitHub commit this server runs
+const BUILD = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(DIR, "BUILD.json"), "utf8")); return /^[0-9a-f]{40}$/.test(b.commit) ? b : null; } catch { return null; } })();
+const STARTED = Date.now();
+const MEMPOOL = process.env.MEMPOOL_API || "https://mempool.space/api";
 const PORT = +process.env.PORT || 5660;
 const EVM = [
   { name: "Robinhood Chain", sym: "ETH", rpc: process.env.RPC_ROBINHOOD || "https://rpc.mainnet.chain.robinhood.com", alt: "https://robinhood-rpc.publicnode.com" },
@@ -88,8 +92,8 @@ async function exposure(addr) {
   } else {
     let row;
     try {
-      let r = await fetch("https://mempool.space/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) }).catch(() => null);
-      if (!r || !r.ok) r = await fetch("https://blockstream.info/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) });
+      let r = await fetch(MEMPOOL + "/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) }).catch(() => null);
+      if ((!r || !r.ok) && !process.env.MEMPOOL_API) r = await fetch("https://blockstream.info/api/address/" + encodeURIComponent(addr), { signal: AbortSignal.timeout(7000) });
       if (!r.ok) throw new Error("http " + r.status);
       const j = await r.json(), spent = (j.chain_stats?.spent_txo_count || 0) + (j.mempool_stats?.spent_txo_count || 0);
       const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0) + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
@@ -112,7 +116,7 @@ const SCANS_FILE = path.join(DATA, "scans.json");
 const scanSaved = (() => { try { return JSON.parse(fs.readFileSync(SCANS_FILE, "utf8")); } catch { return {}; } })();
 let scans = scanSaved.n || 0, exposedScans = scanSaved.x || 0, scansDirty = false;
 setInterval(() => { if (!scansDirty) return; scansDirty = false; const t = SCANS_FILE + ".tmp"; fs.writeFileSync(t, JSON.stringify({ n: scans, x: exposedScans })); fs.renameSync(t, SCANS_FILE); }, 10_000).unref();
-const proof = createProof({ token, scans: () => scans, rpc: (m, p) => rpc(EVM[0].rpc, m, p, EVM[0].alt) });
+const proof = createProof({ token, scans: () => scans, rpc: (m, p) => rpc(EVM[0].rpc, m, p, EVM[0].alt), build: BUILD });
 const OWNER_HTML = path.join(DIR, "owner", "panel.html"), WALLET_JS = path.join(DIR, "owner", "wallet.js");
 const fail = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const COOKIE = "qf_s", nonces = new Map();
@@ -234,7 +238,7 @@ http.createServer(async (req, res) => {
       return json(res, 200, { address: a, ens, ...v });
     }
     if (url.pathname === "/api/stats") return json(res, 200, { scans, exposed: exposedScans, token: await token.publicView().catch(() => ({ live: false })) });
-    if (url.pathname === "/api/health") return json(res, 200, { ok: true });
+    if (url.pathname === "/api/health") return json(res, 200, { ok: true, commit: BUILD?.commit || null, builtAt: BUILD?.builtAt || null, uptimeSec: Math.round((Date.now() - STARTED) / 1000), source: "https://github.com/quantumflarefun/quantumflare" });
     return json(res, 404, { error: "Not found" });
   }
   let p; try { p = decodeURIComponent(url.pathname); } catch { res.writeHead(400, HEADERS); return res.end("Bad request"); }
